@@ -233,6 +233,7 @@ def test_bundled_brain_python_needs_no_manifest(tmp_path):
     prefix = tmp_path / "brain" / "python"
     line = interpreter_line(str(prefix / "python.exe"), str(prefix), str(prefix))
     assert "bundled" in line and "not bundled" not in line
+    (tmp_path / "brain" / "python").mkdir(parents=True)
     (tmp_path / "brain" / "manifest.json").write_text("{}")
     line = interpreter_line(str(prefix / "python.exe"), str(prefix), str(prefix))
     assert "bundled in Freefall.app" in line
