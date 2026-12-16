@@ -76,7 +76,18 @@ impl WsTransport {
         let stream = TcpStream::connect_timeout(&addr, timeout).map_err(|e| format!("cannot reach the brain: {e}"))?;
         stream.set_nodelay(true).ok();
         stream.set_read_timeout(Some(timeout)).map_err(|e| e.to_string())?;
-        let (ws, _resp) = tungstenite::client::client(url, stream).map_err(|e| handshake_error(addr, e))?;
+        // tungstenite 0.30 wraps handshake errors in HandshakeError; unwrap to
+        // the HTTP answer so a foreign program on the port can be named.
+        let (ws, _resp) = tungstenite::client::client(url, stream).map_err(|e| {
+            let err = match e {
+                tungstenite::HandshakeError::Failure(f) => f,
+                tungstenite::HandshakeError::Interrupted(_) => tungstenite::Error::Io(std::io::Error::new(
+                    std::io::ErrorKind::Interrupted,
+                    "handshake interrupted",
+                )),
+            };
+            handshake_error(addr, err)
+        })?;
         Ok(WsTransport { ws })
     }
 }
