@@ -39,8 +39,8 @@ class OSEvent:
                 from .windows import VK_NAMES
 
                 vk = VK_NAMES.get(self.key or "")
-                code = f"0x{vk:02x}" if vk is not None else "none"
-                return f"{self.kind}({self.key}={code})"
+                label = f"{self.key}=0x{vk:02x}" if vk is not None else self.key
+                return f"{self.kind}({label})"
             fl = f" flags=0x{self.flags:x}" if self.flags else ""
             return f"{self.kind}({self.key}=0x{self.keycode:02x}){fl}"
         if self.kind == "scroll":
